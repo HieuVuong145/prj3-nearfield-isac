@@ -13,7 +13,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from nfisac.config import ArrayCfg
-from nfisac.estimators.base import EstResult, sample_covariance, targets_from_uw
+from nfisac.estimators.base import EstResult, ls_channel, sample_covariance, targets_from_uw
 from nfisac.geometry import steering, uw_to_rt
 from nfisac.grids import PolarGrid
 from nfisac.mdl import mdl_estimate_K
@@ -77,6 +77,9 @@ class Music2D:
         Steering model assumed by the estimator.
     keep_spectrum : bool
         Store the spectrum in ``EstResult.extra["spectrum"]`` (memory heavy in MC runs).
+    preproc : {"cov", "ls"}
+        "cov": sample covariance Y Y^H / T (blind).  "ls": G_hat G_hat^H / N with the LS
+        channel G_hat = Y X^H (X X^H)^{-1} (needs the known X, T >= N).
     """
 
     def __init__(
@@ -88,20 +91,28 @@ class Music2D:
         mode: str = "exact",
         keep_spectrum: bool = False,
         min_sep: int = 1,
+        preproc: str = "cov",
     ) -> None:
         self.cfg = cfg
+        self.preproc = preproc
         self.grid = grid
         self.refine = refine
         self.loading = loading
         self.mode = mode
         self.keep_spectrum = keep_spectrum
         self.min_sep = min_sep
-        self.name = "B1-r" if refine else "B1"
+        self.name = ("B1-r" if refine else "B1") + ("-LS" if preproc == "ls" else "")
         self._gs = GridSteering(cfg, grid, mode=mode)
 
     def fit(self, Y: np.ndarray, K: int | None = None, X: np.ndarray | None = None) -> EstResult:
         t0 = time.perf_counter()
-        R = sample_covariance(Y, self.loading)
+        if self.preproc == "ls":
+            if X is None:
+                raise ValueError("preproc='ls' requires the known waveform X")
+            G = ls_channel(Y, X)
+            R = G @ G.conj().T / G.shape[0]
+        else:
+            R = sample_covariance(Y, self.loading)
         evals_all = np.linalg.eigvalsh(R)[::-1]
         if K is None:
             K = max(1, mdl_estimate_K(evals_all, Y.shape[1]))

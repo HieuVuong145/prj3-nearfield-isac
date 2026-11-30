@@ -76,3 +76,17 @@ def sample_covariance(Y: np.ndarray, loading: float = 0.0) -> np.ndarray:
     if loading > 0.0:
         R = R + loading * float(np.real(np.trace(R))) / N * np.eye(N)
     return R
+
+
+def ls_channel(Y: np.ndarray, X: np.ndarray) -> np.ndarray:
+    """Least-squares round-trip channel G_hat = Y X^H (X X^H)^{-1} = sum_k beta_k a_k a_k^T + noise.
+
+    Requires rank(X X^H) = N (so T >= N).  The column space of G_hat is span(A) whatever the
+    reflection coefficients, so subspace methods on G_hat G_hat^H do not depend on the rank
+    of R_x beyond invertibility.
+    """
+    N, T = X.shape
+    if T < N:
+        raise ValueError(f"ls_channel requires T >= N (T={T}, N={N})")
+    Rxx = X @ X.conj().T
+    return np.linalg.solve(Rxx.T, (Y @ X.conj().T).T).T
