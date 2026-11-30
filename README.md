@@ -13,7 +13,7 @@ pip install -e ".[dev]"
 ## Kiểm thử
 
 ```bash
-pytest -q          # 60 test, < 10 s
+pytest -q          # 70 test, ~20 s
 ruff check .
 ```
 
@@ -23,7 +23,9 @@ ruff check .
 python -m experiments.e0_sanity          # F1: phổ MUSIC + tái tạo ca N=65       (~5 s)
 python -m experiments.srl_calibration    # SRL từ CRB -> chọn dải quét           (~10 s)
 python -m experiments.gate_baseline      # cổng baseline + dò P_res của B1/B1-r  (~2 phút, 10 lõi)
-python -m experiments.e1_rmse_snr        # F2 bản nháp: RMSE theo SNR            (~40 s, 10 lõi)
+python -m experiments.gate_p1            # cổng P1: hiệu suất + P_res sơ bộ      (~4 phút, 10 lõi)
+python -m experiments.e1_rmse_snr        # F2: RMSE theo SNR (B1, B1-r, B3, P1)  (~6 phút, 10 lõi)
+python -m experiments.e2_three_targets   # F3: 3 mục tiêu cùng góc               (~1 phút, 10 lõi)
 ```
 
 Kết quả: `results/figs/*.png`, `results/*.csv`, `results/*.json`; cache Monte-Carlo ở `results/cache/`
@@ -40,7 +42,9 @@ Kết quả: `results/figs/*.png`, `results/*.csv`, `results/*.json`; cache Mont
   - `spectrum.py`: phổ MUSIC/Capon theo khối, cache vector lái lưới
   - `peaks.py`: tìm K đỉnh 1D/2D
   - `mdl.py`: ước lượng số mục tiêu (MDL)
-  - `estimators/`: B0 `MusicFarField`, B1/B1-r `Music2D`, B2 `Capon2D` (B3, P1, P2, SBL: việc #18–#29)
+  - `estimators/`: B0 `MusicFarField`, B1/B1-r `Music2D` (tuỳ chọn `preproc="ls"` dùng Ĝ), B2 `Capon2D`,
+    B3 `FFTMusic`, **P1** (`p1.py` = B3 → AP-DML → DML ghép chung known-X; `refine_dml.py`, `ap_dml.py`),
+    `ls_channel` (Ĝ). P2/SBL: việc #27–#29
   - `metrics.py`: ghép Hungarian theo ô, `is_resolved`, P_res + Wilson CI, RMSE
   - `mc.py`: Monte-Carlo song song, seed theo trial, cache `.npz`
 - `configs/`: `default.yaml` (N=129), `resolution.yaml` (N=257, T=512)
@@ -68,15 +72,15 @@ Danh sách đầy đủ kèm tiêu chí nghiệm thu: [KE_HOACH_4_TUAN.md §5](K
 - [x] 15. Cổng quyết định baseline
 - [x] 16. F2 bản nháp
 - [x] 17. Bản thảo Chương 2
-- [ ] 18. B3 FFT-MUSIC
-- [ ] 19. `refine_dml` (hàm chi phí known-X + gradient + L-BFGS)
-- [ ] 20. AP-DML
-- [ ] 21. P1 = B3-init → AP-DML → joint DML
-- [ ] 22. Tiền xử lý Ĝ
-- [ ] 23. Cổng quyết định P1
-- [ ] 24. F2 đầy đủ
-- [ ] 25. F3
-- [ ] 26. Bản thảo Chương 3
+- [x] 18. B3 FFT-MUSIC
+- [x] 19. `refine_dml` (hàm chi phí known-X + gradient + L-BFGS)
+- [x] 20. AP-DML
+- [x] 21. P1 = B3-init → AP-DML → joint DML
+- [x] 22. Tiền xử lý Ĝ
+- [x] 23. Cổng quyết định P1
+- [x] 24. F2 đầy đủ
+- [x] 25. F3
+- [ ] 26. Bản thảo Chương 3 — *bạn tự viết báo cáo, agent không làm*
 - [ ] 27. Từ điển CS (u, w)
 - [ ] 28. SOMP + ℓ1-SVD
 - [ ] 29. M-SBL
@@ -86,10 +90,10 @@ Danh sách đầy đủ kèm tiêu chí nghiệm thu: [KE_HOACH_4_TUAN.md §5](K
 - [ ] 33. F7
 - [ ] 34. F8
 - [ ] 35. Code freeze
-- [ ] 36. Bản thảo Chương 4
+- [ ] 36. Bản thảo Chương 4 — *bạn tự viết báo cáo, agent không làm*
 - [ ] 37. `run_all --quick`, `summary.csv`
 - [ ] 38. README kết quả
-- [ ] 39. Chương 5
-- [ ] 40. Chương 6
-- [ ] 41. Chương 1
+- [ ] 39. Chương 5 — *bạn tự viết báo cáo, agent không làm*
+- [ ] 40. Chương 6 — *bạn tự viết báo cáo, agent không làm*
+- [ ] 41. Chương 1 — *bạn tự viết báo cáo, agent không làm*
 - [ ] 42. Slide bảo vệ

@@ -43,3 +43,18 @@ Cập nhật 22/11/2026 theo `KE_HOACH_4_TUAN.md`. Các mục (sửa)/(mới) th
 
 10. **(mới) Monte-Carlo:** seed theo `SeedSequence(seed).spawn(n)` (bit-exact với mọi `n_jobs`);
     chạy nhanh 40–50 lần, bản cuối 200–300 lần kèm khoảng tin cậy Wilson 95%.
+
+11. **(mới) Cài đặt B3** (`estimators/b3_fft.py`, theo arXiv:2411.15532), có ba điểm khác bài gốc, đều làm baseline mạnh hơn hoặc mới chạy được trong near-field:
+    (i) cụm góc = vùng liên thông của phổ FFT trên ngưỡng toàn cục (mức nền 20% + 6 dB, hoặc max − 25 dB khi khử nhiễu). Chọn theo từng đỉnh thất bại vì phổ trường xa của mục tiêu gần là một "cao nguyên" gợn sóng;
+    (ii) tập khoảng cách lấy theo max của beamforming trên các góc trong cụm, thay vì giao của hai biên (rò rỉ từ cụm bên cạnh làm sai);
+    (iii) bước 1–2 dùng R̃ = U_s(Λ_s − σ̂²)U_sᴴ, vì R̂ thô làm B3 hỏng 100% ở −20 dB.
+    Lưới bước 3 là lưới (u, w) ov = 8 (bài dùng 0.1° × 0.2 m). Không tinh chỉnh ngoài lưới, giữ đúng như bài.
+
+12. **(mới) Chi tiết P1** (`estimators/p1.py`):
+    (A) B3;
+    (B) tập ứng viên = lưới ov 2 trên các hộp của B3 ∪ cửa sổ ±2 ô (ov 4) quanh các ước lượng B3;
+    (C) AP-DML (khởi tạo tuần tự + các vòng lặp), sau đó một lượt AP trên cửa sổ ±1 ô, ov 8;
+    (D) L-BFGS-B ghép chung, giới hạn ±1 ô.
+    Hàm chi phí f = 1 − bᴴM⁻¹b / ‖Y‖², với b_k = a_kᴴ Q a_k*, M_kl = T(a_kᴴa_l)(a_lᵀR_x a_k*), Q = YXᴴ.
+
+13. **(mới) Phạm vi tìm kiếm khi so sánh:** B3 và P1 tìm trên toàn miền r ∈ [3, 60] m, θ ∈ [30°, 150°]. B1/B1-r tìm trên một dải góc hẹp quanh mục tiêu (để giới hạn chi phí); cách này có lợi cho B1, và cần ghi rõ khi báo cáo thời gian chạy (F7).

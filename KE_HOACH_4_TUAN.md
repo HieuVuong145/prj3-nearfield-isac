@@ -143,15 +143,15 @@ Hạn chót cuối cùng: 20/12/2026.
 - [x] 17. Bản thảo Chương 2 (cơ sở lý thuyết)
 
 **Đề xuất P1**
-- [ ] 18. `estimators/b3_fft.py`: FFT góc → cụm → beamforming theo r ở biên cụm → MUSIC cục bộ; test tái tạo kịch bản K=4 của B3 (ghi chú mục tiêu 3 m nằm dưới 1.2D)
-- [ ] 19. `estimators/refine_dml.py`: hàm chi phí known-X (β tách đóng, thống kê đủ Q = YXᴴ) + gradient giải tích + L-BFGS trong (u, w); test gradient khớp FD, chi phí giảm đơn điệu
-- [ ] 20. `estimators/ap_dml.py`: AP-DML (tối ưu lần lượt từng mục tiêu)
-- [ ] 21. `estimators/p1.py`: ghép B3-init → AP-DML → joint DML
-- [ ] 22. Tiền xử lý Ĝ = YXᴴ(XXᴴ)⁻¹
-- [ ] 23. **Cổng quyết định P1:** RMSE của P1 ≤ 1.5·√CRB ở vùng tiệm cận; P_res của P1 > B1-r ở ít nhất một vùng Δ. Nếu không đạt: chuyển trọng tâm sang "đạt CRB + nghiên cứu ngưỡng phân giải + giải pháp hạng bằng Ĝ", ghi kết quả thật
-- [ ] 24. F2 đầy đủ (thêm B3, P1)
-- [ ] 25. F3: 3 mục tiêu cùng góc (B0, B1, P1)
-- [ ] 26. Bản thảo Chương 3 (mô hình, baseline, tiêu chí đánh giá)
+- [x] 18. `estimators/b3_fft.py`: FFT góc → cụm → beamforming theo r ở biên cụm → MUSIC cục bộ; test tái tạo kịch bản K=4 của B3 (ghi chú mục tiêu 3 m nằm dưới 1.2D)
+- [x] 19. `estimators/refine_dml.py`: hàm chi phí known-X (β tách đóng, thống kê đủ Q = YXᴴ) + gradient giải tích + L-BFGS trong (u, w); test gradient khớp FD, chi phí giảm đơn điệu
+- [x] 20. `estimators/ap_dml.py`: AP-DML (tối ưu lần lượt từng mục tiêu)
+- [x] 21. `estimators/p1.py`: ghép B3-init → AP-DML → joint DML
+- [x] 22. Tiền xử lý Ĝ = YXᴴ(XXᴴ)⁻¹
+- [x] 23. **Cổng quyết định P1:** RMSE của P1 ≤ 1.5·√CRB ở vùng tiệm cận; P_res của P1 > B1-r ở ít nhất một vùng Δ. Nếu không đạt: chuyển trọng tâm sang "đạt CRB + nghiên cứu ngưỡng phân giải + giải pháp hạng bằng Ĝ", ghi kết quả thật
+- [x] 24. F2 đầy đủ (thêm B3, P1)
+- [x] 25. F3: 3 mục tiêu cùng góc (B0, B1, P1)
+- [ ] 26. Bản thảo Chương 3 (mô hình, baseline, tiêu chí đánh giá) — *bạn tự viết báo cáo, agent không làm*
 
 **Đề xuất P2 (CS / SBL)**
 - [ ] 27. Từ điển (u, w) chính xác với `cs_mu`, kiểm coherence bằng số
@@ -165,14 +165,14 @@ Hạn chót cuối cùng: 20/12/2026.
 - [ ] 33. F7: thời gian chạy theo N ∈ {129, 257, 513}
 - [ ] 34. F8: độ bền vững (hạng R_x / Ĝ; tỉ số biên độ; T; lệch mô hình)
 - [ ] 35. Code freeze: chỉ sửa lỗi, không thêm tính năng
-- [ ] 36. Bản thảo Chương 4 (P1, P2, độ phức tạp)
+- [ ] 36. Bản thảo Chương 4 (P1, P2, độ phức tạp) — *bạn tự viết báo cáo, agent không làm*
 
 **Đóng gói và báo cáo**
 - [ ] 37. `experiments/run_all.py --quick` (< 30 phút), `results/summary.csv`, `results/figs/F*.png`
 - [ ] 38. README: bảng kết quả chính, cách tái lập
-- [ ] 39. Chương 5 (kết quả)
-- [ ] 40. Chương 6 (kết luận, hạn chế, hướng phát triển)
-- [ ] 41. Chương 1 (giới thiệu, định vị đóng góp theo mục 2.6)
+- [ ] 39. Chương 5 (kết quả) — *bạn tự viết báo cáo, agent không làm*
+- [ ] 40. Chương 6 (kết luận, hạn chế, hướng phát triển) — *bạn tự viết báo cáo, agent không làm*
+- [ ] 41. Chương 1 (giới thiệu, định vị đóng góp theo mục 2.6) — *bạn tự viết báo cáo, agent không làm*
 - [ ] 42. Slide bảo vệ (3 luận điểm ↔ F4, F2/F6, F7)
 
 ---
@@ -195,6 +195,23 @@ Code: `grids`, `spectrum`, `peaks`, `mdl`, `metrics`, `mc`, B0/B1/B1-r/B2, các 
 4. Pha β ảnh hưởng mạnh tới SRL (tới ~16 dB), nên mọi trial rút pha ngẫu nhiên.
 
 **Ảnh hưởng tới các việc tiếp theo:** F4/F5 quét SNR ∈ {−30, −10, +10} dB, Δ ∈ {0.05…2} ô (DECISIONS #9). P1 phải tự ước lượng cả θ; con số thật sẽ kém nguyên mẫu (biết θ).
+
+## 5c. Kết quả các việc #18–#25
+
+Code: `estimators/b3_fft.py` (B3), `refine_dml.py` (hàm chi phí known-X + gradient + L-BFGS), `ap_dml.py`, `p1.py`, `base.ls_channel` + `Music2D(preproc="ls")`. Bỏ file rỗng `music_hier.py` (thay bằng `p1.py`). `pytest`: 70/70 xanh.
+
+| Việc | Kết quả | File |
+|---|---|---|
+| #18 B3 | Tái tạo kịch bản K=4 của bài (N=513, 30 GHz, T=200): cả 4 mục tiêu sai < 0.5 ô. Hai chỗ phải sửa so với mô tả của bài mới chạy được trong near-field: ngưỡng cụm góc theo mức nền, và tập khoảng cách lấy max trên cụm thay vì giao hai biên. Bước 1–2 chạy trên R̂ đã khử nhiễu (làm baseline mạnh hơn) | `tests/test_p1.py`, DECISIONS #11 |
+| #19 DML known-X | Gradient khớp FD (sai số < 1e-5), không nhiễu thì f = 0 và β̂ = β, L-BFGS giảm đơn điệu | `tests/test_p1.py` |
+| #20 AP-DML | g không giảm, hội tụ ≤ 10 vòng | `tests/test_p1.py` |
+| #23 Cổng P1 | **ĐẠT cả hai tiêu chí.** (a) P1: RMSE ≈ 0.96–1.19·√CRB (B1-r ≈ 1.5–1.6, B3 tăng tới 15× do sàn lưới). (b) Cùng góc, r₀ = 10 m: ở +10 dB P1 tách **0.1 ô** với P_res 0.93, B1-r/B3 cần 0.5 ô; ở −10 dB P1 tách 0.3 ô (P_res 1.0), B1-r/B3 cần 1 ô; ở −30 dB P1 có 0.97 ở 0.7 ô, B1-r/B3 = 0. Chi phí P1 ≈ 1.5× B3 (224 so với 151 ms) | `gate_p1.json`, `gate_p1.png` |
+| #24 F2 | P1 bám CRB từ −35 dB trở lên: **ngưỡng SNR thấp hơn MUSIC/B3 khoảng 15 dB**. B1 và B3 dừng ở sàn lưới; B1-r ≈ 1.47·√CRB | `F2_rmse_snr.png` |
+| #25 F3 | 3 mục tiêu cùng góc (10/25/40 m, cặp 25–40 m cách 0.55 ô), 60 lần MC. Ở 0 dB: B0 0.00, B1-r 0.32, B3 0.27, **P1 1.00**. Ở −10 dB: 0.00 / 0.05 / 0.05 / **1.00** | `F3_three_targets.png` |
+
+**Ghi chú cho F4–F8:**
+- Ở SNR thấp, các hộp của B3 phình ra gần toàn miền (B3 và P1 mất ~1.5 s mỗi lần). Khi đó P1 thực chất là ML toàn cục; đây chính là nguồn gốc ngưỡng SNR thấp hơn của nó.
+- Ở SNR thấp, một số lần P1 "thất bại" có hàm chi phí tại ước lượng thấp hơn tại vị trí thật. Đó là mơ hồ thống kê của ML, không phải lỗi tìm kiếm.
 
 ---
 
