@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 
 from nfisac.config import ArrayCfg, Target
-from nfisac.estimators import Music2D, MusicFarField
-from nfisac.grids import polar_grid, roi_grid
+from nfisac.estimators import P1, FFTMusic, Music2D, MusicFarField
+from nfisac.grids import cell_u, cell_w, polar_grid, roi_grid
 from nfisac.metrics import is_resolved, matched_errors
 from nfisac.signal import make_waveform, noise_var_from_snr, simulate_echo
 
@@ -93,4 +93,70 @@ def trial_music(
         r0 = build_b0(N).fit(Y, K)
         out["res_B0"] = is_resolved(r0.targets, tg, cu, cw, axes=("u",))
         out["res_B0_uw"] = is_resolved(r0.targets, tg, cu, cw)
+    return out
+
+
+REGION = (3.0, 60.0, 30.0, 150.0)  # r_min, r_max [m], theta_min, theta_max [deg]
+
+
+@lru_cache(maxsize=8)
+def build_b3(N: int, region: tuple = REGION) -> FFTMusic:
+    r0, r1, t0, t1 = region
+    return FFTMusic(ArrayCfg(N), r0, r1, t0 * D2R, t1 * D2R)
+
+
+@lru_cache(maxsize=8)
+def build_p1(N: int, region: tuple = REGION) -> P1:
+    return P1(ArrayCfg(N), build_b3(N, region), r_min=region[0], r_max=region[1])
+
+
+def trial_algos(
+    rng: np.random.Generator,
+    N: int,
+    T: int,
+    snr_db: float,
+    targets: list,
+    algos: tuple,
+    grid_spec: tuple,
+    region: tuple = REGION,
+    waveform: str = "orth",
+    random_phase: bool = True,
+) -> dict:
+    """One trial, several estimators on the same data.
+
+    algos: subset of {"B0", "B1", "B1-r", "B3", "P1"}.  B1/B1-r use ``grid_spec`` (see
+    build_music; one B1-r call yields both); B3 and P1 search the whole ``region``.
+    Returns err_<a> (K, 4) [dr, dtheta, du, dw] (NaN if count != K), res_<a>, time_<a>.
+    """
+    cfg = ArrayCfg(N)
+    if random_phase:
+        targets = [(r, th, float(rng.uniform(0, 2 * np.pi))) for r, th, _ in targets]
+    tg = targets_from_spec(targets)
+    K = len(tg)
+    X = make_waveform(cfg, T, kind=waveform, rng=rng)
+    Y = simulate_echo(cfg, tg, X, noise_var_from_snr(snr_db), rng)
+    cu, cw = cell_u(cfg), cell_w(cfg)
+    out: dict = {}
+
+    def record(name: str, tl: list, t: float, axes=("u", "w")) -> None:
+        e = matched_errors(tl, tg, cu, cw)
+        out[f"err_{name}"] = np.full((K, 4), np.nan) if e is None else e
+        out[f"res_{name}"] = is_resolved(tl, tg, cu, cw, axes=axes)
+        out[f"time_{name}"] = t
+
+    if "B1" in algos or "B1-r" in algos:
+        res = build_music(N, tuple(grid_spec), True).fit(Y, K)
+        if "B1" in algos:
+            record("B1", res.extra["on_grid"], res.runtime_s)
+        if "B1-r" in algos:
+            record("B1-r", res.targets, res.runtime_s)
+    if "B0" in algos:
+        res = build_b0(N).fit(Y, K)
+        record("B0", res.targets, res.runtime_s, axes=("u",))
+    if "B3" in algos:
+        res = build_b3(N, tuple(region)).fit(Y, K)
+        record("B3", res.targets, res.runtime_s)
+    if "P1" in algos:
+        res = build_p1(N, tuple(region)).fit(Y, K, X)
+        record("P1", res.targets, res.runtime_s)
     return out
