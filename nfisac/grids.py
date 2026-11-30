@@ -168,6 +168,24 @@ def roi_grid(
     return PolarGrid(u=_axis(u_lo, u_hi, cu / ov_u), w=_axis(w_lo, w_hi, cw / ov_w), cell_u=cu, cell_w=cw)
 
 
+def box_grid(
+    cfg: ArrayCfg,
+    u_lo: float,
+    u_hi: float,
+    w_lo: float,
+    w_hi: float,
+    ov_u: float = 8.0,
+    ov_w: float = 8.0,
+    mu_cell: float = 0.5,
+) -> PolarGrid:
+    """Rectangular (u, w) grid over an explicit box, clipped to u in [-1, 1] and w > 0."""
+    cu = cell_u(cfg)
+    cw = cell_w(cfg, np.pi / 2, mu_cell)
+    u_lo, u_hi = max(-1.0, u_lo), min(1.0, u_hi)
+    w_lo = max(1e-6, w_lo)
+    return PolarGrid(u=_axis(u_lo, u_hi, cu / ov_u), w=_axis(w_lo, w_hi, cw / ov_w), cell_u=cu, cell_w=cw)
+
+
 def chunk_iter(n: int, chunk: int) -> Iterator[slice]:
     """Yield consecutive slices covering range(n) in blocks of at most ``chunk``."""
     if chunk <= 0:
@@ -176,4 +194,4 @@ def chunk_iter(n: int, chunk: int) -> Iterator[slice]:
         yield slice(start, min(n, start + chunk))
 
 
-__all__ = ["PolarGrid", "cell_u", "cell_w", "chunk_iter", "polar_grid", "roi_grid"]
+__all__ = ["PolarGrid", "box_grid", "cell_u", "cell_w", "chunk_iter", "polar_grid", "roi_grid"]
