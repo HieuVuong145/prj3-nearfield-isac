@@ -96,7 +96,7 @@ def test_load_default_config():
     # Check grid section
     assert pcfg.grid.music_mu == 0.95
     assert pcfg.grid.coarse_mu == 0.7
-    assert pcfg.grid.cs_mu == 0.5
+    assert pcfg.grid.cs_mu == 0.8
     assert pcfg.grid.u_oversample == 2
     assert pcfg.grid.ov_u == 8.0
     assert pcfg.grid.ov_w == 8.0
