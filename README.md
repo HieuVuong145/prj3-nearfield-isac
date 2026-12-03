@@ -13,7 +13,7 @@ pip install -e ".[dev]"
 ## Kiểm thử
 
 ```bash
-pytest -q          # 70 test, ~20 s
+pytest -q          # 82 test, ~35 s
 ruff check .
 ```
 
@@ -26,6 +26,11 @@ python -m experiments.gate_baseline      # cổng baseline + dò P_res của B1/
 python -m experiments.gate_p1            # cổng P1: hiệu suất + P_res sơ bộ      (~4 phút, 10 lõi)
 python -m experiments.e1_rmse_snr        # F2: RMSE theo SNR (B1, B1-r, B3, P1)  (~6 phút, 10 lõi)
 python -m experiments.e2_three_targets   # F3: 3 mục tiêu cùng góc               (~1 phút, 10 lõi)
+python -m experiments.e3_resolution --axis range --theta 90   # F4: P_res theo Δw  (~1 giờ, 10 lõi)
+python -m experiments.e3_resolution --axis angle --theta 90   # F5: P_res theo Δu  (~1 giờ, 10 lõi)
+python -m experiments.e5_rmse_pair       # F6: RMSE cặp gần so với CRB           (~15 phút, 10 lõi)
+python -m experiments.e6_complexity      # F7: thời gian theo N (tuần tự)        (~15 phút)
+python -m experiments.e8_robustness      # F8: độ bền vững                       (~15 phút, 10 lõi)
 ```
 
 Kết quả: `results/figs/*.png`, `results/*.csv`, `results/*.json`; cache Monte-Carlo ở `results/cache/`
@@ -38,13 +43,15 @@ Kết quả: `results/figs/*.png`, `results/*.csv`, `results/*.json`; cache Mont
   - `geometry.py`: vector lái (exact, Fresnel, far-field, vị trí anten tuỳ chọn), đạo hàm, coherence, đổi (r,θ)↔(u,w)
   - `signal.py`: dạng sóng (`iso`, `beam`, `mix`, `orth`, `streams`), echo monostatic có hook lệch mô hình
   - `crb.py`: FIM, CRB đa mục tiêu, PEB, CRB theo (u,w), CRB của độ tách (SRL), CRB chéo khối
-  - `grids.py`: ô phân giải đo bằng số (`cell_u`, `cell_w`), lưới (u,w) theo ô, lưới cục bộ (ROI)
+  - `grids.py`: ô phân giải đo bằng số (`cell_u`, `cell_w`), lưới (u,w) theo ô, lưới cục bộ (ROI),
+    từ điển miền cực `polar_dictionary`
   - `spectrum.py`: phổ MUSIC/Capon theo khối, cache vector lái lưới
   - `peaks.py`: tìm K đỉnh 1D/2D
   - `mdl.py`: ước lượng số mục tiêu (MDL)
   - `estimators/`: B0 `MusicFarField`, B1/B1-r `Music2D` (tuỳ chọn `preproc="ls"` dùng Ĝ), B2 `Capon2D`,
     B3 `FFTMusic`, **P1** (`p1.py` = B3 → AP-DML → DML ghép chung known-X; `refine_dml.py`, `ap_dml.py`),
-    `ls_channel` (Ĝ). P2/SBL: việc #27–#29
+    `ls_channel` (Ĝ), **P2** `SparseEstimator` (`cs.py`: SOMP / M-SBL trên từ điển miền cực, ℓ1-SVD,
+    tinh chỉnh known-X dùng chung với P1)
   - `metrics.py`: ghép Hungarian theo ô, `is_resolved`, P_res + Wilson CI, RMSE
   - `mc.py`: Monte-Carlo song song, seed theo trial, cache `.npz`
 - `configs/`: `default.yaml` (N=129), `resolution.yaml` (N=257, T=512)
@@ -81,19 +88,13 @@ Danh sách đầy đủ kèm tiêu chí nghiệm thu: [KE_HOACH_4_TUAN.md §5](K
 - [x] 24. F2 đầy đủ
 - [x] 25. F3
 - [ ] 26. Bản thảo Chương 3 — *bạn tự viết báo cáo, agent không làm*
-- [ ] 27. Từ điển CS (u, w)
-- [ ] 28. SOMP + ℓ1-SVD
-- [ ] 29. M-SBL
-- [ ] 30. F4
-- [ ] 31. F5
-- [ ] 32. F6
-- [ ] 33. F7
-- [ ] 34. F8
+- [x] 27. Từ điển CS (u, w)
+- [x] 28. SOMP + ℓ1-SVD
+- [x] 29. M-SBL
+- [x] 30. F4
+- [x] 31. F5
+- [x] 32. F6
+- [x] 33. F7
+- [x] 34. F8
 - [ ] 35. Code freeze
-- [ ] 36. Bản thảo Chương 4 — *bạn tự viết báo cáo, agent không làm*
 - [ ] 37. `run_all --quick`, `summary.csv`
-- [ ] 38. README kết quả
-- [ ] 39. Chương 5 — *bạn tự viết báo cáo, agent không làm*
-- [ ] 40. Chương 6 — *bạn tự viết báo cáo, agent không làm*
-- [ ] 41. Chương 1 — *bạn tự viết báo cáo, agent không làm*
-- [ ] 42. Slide bảo vệ

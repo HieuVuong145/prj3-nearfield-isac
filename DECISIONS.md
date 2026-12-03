@@ -58,3 +58,18 @@ Cập nhật 22/11/2026 theo `KE_HOACH_4_TUAN.md`. Các mục (sửa)/(mới) th
     Hàm chi phí f = 1 − bᴴM⁻¹b / ‖Y‖², với b_k = a_kᴴ Q a_k*, M_kl = T(a_kᴴa_l)(a_lᵀR_x a_k*), Q = YXᴴ.
 
 13. **(mới) Phạm vi tìm kiếm khi so sánh:** B3 và P1 tìm trên toàn miền r ∈ [3, 60] m, θ ∈ [30°, 150°]. B1/B1-r tìm trên một dải góc hẹp quanh mục tiêu (để giới hạn chi phí); cách này có lợi cho B1, và cần ghi rõ khi báo cáo thời gian chạy (F7).
+
+14. **(mới) Chi tiết P2** (`estimators/cs.py`):
+    - Từ điển (u, w) chính xác với **cs_mu = 0.8** (mặc định mới, thay 0.5).
+    - Giảm chiều ℓ1-SVD (T → K).
+    - Chọn atom bằng SOMP, hoặc M-SBL với luật cập nhật MacKay (cắt tỉa atom có γ < 10⁻⁴·max). Chọn đỉnh SBL: top-K theo γ, chỉ bỏ các atom gần trùng (μ ≥ cs_mu + 0.1) với atom đã chọn.
+    - Tinh chỉnh dùng chung tầng tinh chỉnh của P1 trên hàm chi phí known-X: AP-DML trên các hộp ứng viên ±1.5 ô (4 điểm/ô) quanh các atom đã chọn, rồi L-BFGS ghép chung (giới hạn ±1 ô). Bước AP được thêm sau lượt chạy F4 ở θ = 60°: khi giá đỡ trên lưới chưa tách (2 atom cùng nằm giữa hai mục tiêu theo w, lệch nhau theo u), L-BFGS một mình gom cả hai về một điểm, làm P_res không đơn điệu theo độ tách (SOMP 0.46 ở 1 ô so với 0.70 ở 0.5 ô, +10 dB). Hệ quả: P1 và P2 chỉ khác nhau ở tầng thô (B3 so với từ điển thưa), phép so sánh tách bạch được vai trò của tầng thô.
+    - σ² của SBL ước lượng bằng trung bình các trị riêng nhiễu **khác 0** của YYᴴ/T, nhân min(N, T)/N. Khi T < N có N − T trị riêng bằng 0 và năng lượng nhiễu Nσ² dồn vào T trị riêng; bản đầu lấy cả các trị riêng 0 nên σ² ≈ 0 và SBL hỏng ở F8c, T = 64 (P_res 0.00, sau khi sửa 1.00).
+
+15. **(mới) Thí nghiệm chính:** N = 257, T = 512 (riêng F8c thay đổi T), pha β ngẫu nhiên.
+    - F4/F5: 200 lần MC (F4 ở θ = 60°: 100 lần).
+    - F6: 200 lần; F8: 100 lần; F7: 5 lần mỗi N, chạy tuần tự để đo thời gian.
+    - B3, P1, SOMP, SBL tìm trên toàn miền; B1-r dùng cửa sổ cục bộ (ROI) quanh cặp mục tiêu, trừ F7 (lưới toàn miền).
+    - F8d (lệch mô hình) dùng cặp 0.3 ô ở +10 dB thay cho 1 ô ở 0 dB: ở 1 ô, 0 dB mọi thuật toán đều đạt 1.00 với mọi loại lệch, panel không cho thông tin. Ở 0.3 ô, +10 dB, khi mô hình đúng P1/SOMP/SBL ≈ 1 và B1-r/B3 ≈ 0.1 (F4), nên đo được lệch mô hình làm mất bao nhiêu khả năng siêu phân giải.
+
+16. **(mới) Tinh chỉnh B1-r bị giới hạn trong hình chữ nhật bao lưới tìm kiếm** (cộng với giới hạn ±1 ô sẵn có). Trước đó, đỉnh nằm ở mép xa của lưới ROI (w ≈ 0.011) có thể trượt tới w → 0⁺, cho r ≈ 10⁷ m và làm RMSE(r) của B1-r trong F6 vô nghĩa. P_res không đổi: điểm nằm ngoài lưới đã cách cặp mục tiêu ≥ 3 ô nên vốn bị tính là không tách. Chỉ chạy lại các hình có RMSE (F2, F6).
