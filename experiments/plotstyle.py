@@ -17,8 +17,9 @@ ALGO_COLOR = {
     "SOMP": "#008300",
     "B0": "#6250d6",
     "B2": "#e34948",
+    "B1-r-LS": "#e34948",
 }
-ALGO_MARKER = {"P1": "o", "B1-r": "s", "B1": "^", "B3": "D", "SBL": "v", "SOMP": "P", "B0": "X", "B2": "*"}
+ALGO_MARKER = {"P1": "o", "B1-r": "s", "B1": "^", "B3": "D", "SBL": "v", "SOMP": "P", "B0": "X", "B2": "*", "B1-r-LS": "*"}
 INK = "#0b0b0b"
 INK2 = "#52514e"
 SURFACE = "#fcfcfb"
