@@ -120,3 +120,22 @@ def test_capon_single_target(cfg):
     Y, _ = _echo(cfg, tg, 10.0, rng)
     e = matched_errors(Capon2D(cfg, g).fit(Y, 1).targets, tg, g.cell_u, g.cell_w)[0]
     assert abs(e[2]) <= g.step_u and abs(e[3]) <= g.step_w
+
+
+def test_refine_stays_inside_search_box(cfg):
+    """B1-r refinement must not leave the search grid's extent (else w -> 0+, r -> inf)."""
+    from nfisac.estimators.music2d import refine_music_peak
+    from nfisac.grids import cell_u, cell_w
+    from nfisac.spectrum import signal_subspace
+
+    cu, cw = cell_u(cfg), cell_w(cfg)
+    tg = [Target(10.0, np.pi / 2)]
+    rng = np.random.default_rng(0)
+    X = make_waveform(cfg, 256, kind="orth", rng=rng)
+    Y = simulate_echo(cfg, tg, X, noise_var_from_snr(10.0), rng)
+    Us, _ = signal_subspace(Y @ Y.conj().T / 256, 1)
+    w0 = 0.1 - 0.5 * cw  # start half a cell short of the peak; the box ends at the start
+    u, w = refine_music_peak(cfg, Us, 0.0, w0, cu, cw)
+    assert abs(w - 0.1) < 0.05 * cw  # unconstrained: reaches the peak
+    u, w = refine_music_peak(cfg, Us, 0.0, w0, cu, cw, box=(-0.5, 0.5, 0.0, w0))
+    assert w <= w0 + 1e-12

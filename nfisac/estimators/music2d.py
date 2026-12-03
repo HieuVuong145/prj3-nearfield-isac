@@ -30,18 +30,22 @@ def refine_music_peak(
     cell_w: float,
     max_shift_cells: float = 1.0,
     mode: str = "exact",
+    box: tuple[float, float, float, float] | None = None,
 ) -> tuple[float, float]:
     """Continuous minimisation of the MUSIC null spectrum around (u0, w0).
 
     Optimisation variable x = (u / cell_u, w / cell_w).  If the optimum moves further than
     ``max_shift_cells`` (Chebyshev) from the start, or leaves the valid domain, the start
-    point is returned unchanged.
+    point is returned unchanged.  ``box`` = (u_lo, u_hi, w_lo, w_hi) restricts the search to
+    the search grid's extent: without it, a peak on the grid's far edge (small w) could move
+    up to one cell towards w -> 0+, i.e. r -> infinity (seen as RMSE(r) ~ 1e7 m in F6).
     """
+    u_lo, u_hi, w_lo, w_hi = box if box is not None else (-1.0, 1.0, 0.0, np.inf)
     x0 = np.array([u0 / cell_u, w0 / cell_w])
 
     def f(x: np.ndarray) -> float:
         u, w = x[0] * cell_u, x[1] * cell_w
-        if not (-1.0 < u < 1.0) or w <= 0.0:
+        if not (-1.0 < u < 1.0) or w <= 0.0 or not (u_lo <= u <= u_hi and w_lo <= w <= w_hi):
             return 1e6
         r, th = uw_to_rt(u, w)
         a = steering(cfg, float(r), float(th), mode=mode)[:, None]
@@ -102,6 +106,7 @@ class Music2D:
         self.keep_spectrum = keep_spectrum
         self.min_sep = min_sep
         self.name = ("B1-r" if refine else "B1") + ("-LS" if preproc == "ls" else "")
+        self._box = (float(grid.u.min()), float(grid.u.max()), float(grid.w.min()), float(grid.w.max()))
         self._gs = GridSteering(cfg, grid, mode=mode)
 
     def fit(self, Y: np.ndarray, K: int | None = None, X: np.ndarray | None = None) -> EstResult:
@@ -125,7 +130,8 @@ class Music2D:
         if self.refine:
             uw = [
                 refine_music_peak(
-                    self.cfg, Us, ui, wi, self.grid.cell_u, self.grid.cell_w, mode=self.mode
+                    self.cfg, Us, ui, wi, self.grid.cell_u, self.grid.cell_w, mode=self.mode,
+                    box=self._box,
                 )
                 for ui, wi in zip(u, w, strict=True)
             ]
