@@ -7,7 +7,7 @@ Algorithms: B1-r, B3, P1, SOMP, SBL.  SNR in {-30, -10, +10} dB (DECISIONS #9). 
 dashed line in each panel is the statistical resolution limit from the CRB (median over the
 reflection phase): the separation at which |delta| = sqrt(CRB_delta) at that SNR.
 
-Run:  python -m experiments.e3_resolution --axis range --theta 90 [--trials 200]
+Run:  python -m experiments.e3_resolution --axis range --theta 90 [--trials 200] [--sweep 0.1,0.5,1]
 Output: results/figs/F4_range_th90.png (or F5_angle_th90.png) and a matching .json
 """
 from __future__ import annotations
@@ -52,14 +52,17 @@ def main() -> None:
     ap.add_argument("--theta", type=float, default=90.0)
     ap.add_argument("--trials", type=int, default=200)
     ap.add_argument("--jobs", type=int, default=-1)
+    ap.add_argument("--sweep", default=None,
+                    help="comma-separated separations in cells (default: the full D_CELLS sweep)")
     args = ap.parse_args()
+    d_cells = tuple(float(v) for v in args.sweep.split(",")) if args.sweep else D_CELLS
 
     cfg = ArrayCfg(N)
     cu, cw = cell_u(cfg), cell_w(cfg)
     u0 = float(np.cos(args.theta * D2R))
     rows = []
     for snr in SNRS:
-        for dc in D_CELLS:
+        for dc in d_cells:
             if args.axis == "range":
                 tg = pair_same_angle(R0, args.theta, dc, cw)
                 spec = ("roi", u0, 1 / R0, 8, dc / 2 + 3)

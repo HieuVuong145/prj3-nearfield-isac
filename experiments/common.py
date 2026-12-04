@@ -5,6 +5,7 @@ grid steering cache is reused across trials.
 """
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,7 +19,8 @@ from nfisac.metrics import is_resolved, matched_errors
 from nfisac.signal import coupling_matrix, make_waveform, noise_var_from_snr, simulate_echo
 
 D2R = np.pi / 180
-RESULTS = Path(__file__).resolve().parent.parent / "results"
+# NFISAC_RESULTS redirects every output (json/csv, figs/, cache/), e.g. run_all --quick -> results/quick
+RESULTS = Path(os.environ.get("NFISAC_RESULTS") or Path(__file__).resolve().parent.parent / "results")
 FIGS = RESULTS / "figs"
 CACHE = RESULTS / "cache"
 
