@@ -13,11 +13,25 @@ pip install -e ".[dev]"
 ## Kiểm thử
 
 ```bash
-pytest -q          # 82 test, ~35 s
+pytest -q          # 84 test, ~35 s
 ruff check .
 ```
 
 ## Chạy thí nghiệm
+
+Tái lập toàn bộ hình bằng một lệnh:
+
+```bash
+python -m experiments.run_all --quick    # mọi hình, ít lần thử (~28 phút, 10 lõi) -> results/quick/
+python -m experiments.run_all            # mọi hình, số lần thử như báo cáo (~4 giờ, 10 lõi) -> results/
+python -m experiments.run_all --only F4,F6     # chỉ một số hình (F1 SRL F2 F3 F4 F5 F4-60 F6 F7 F8)
+python -m experiments.run_all --summary-only   # chỉ dựng lại summary.csv từ kết quả có sẵn
+```
+
+Mỗi lượt ghi thêm `summary.csv` (các con số chính của mọi hình, dạng dài: figure, case, algo,
+metric, value) và một log cho mỗi hình trong `logs/`. Bản `--quick` không bao giờ ghi đè kết quả đầy đủ.
+
+Hoặc chạy từng hình:
 
 ```bash
 python -m experiments.e0_sanity          # F1: phổ MUSIC + tái tạo ca N=65       (~5 s)
@@ -96,5 +110,5 @@ Danh sách đầy đủ kèm tiêu chí nghiệm thu: [KE_HOACH_4_TUAN.md §5](K
 - [x] 32. F6
 - [x] 33. F7
 - [x] 34. F8
-- [ ] 35. Code freeze
+- [x] 35. Code freeze
 - [ ] 37. `run_all --quick`, `summary.csv`
