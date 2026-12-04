@@ -32,3 +32,5 @@ results/figs/
 
 # Report drafts (written separately, not versioned)
 report/
+results/logs/
+results/quick/

@@ -149,7 +149,7 @@ class GridCfg:
         Coherence between adjacent grid points in fine 2D-MUSIC grid.
     coarse_mu : float, default=0.7
         Coherence in coarse grid (hierarchical MUSIC).
-    cs_mu : float, default=0.5
+    cs_mu : float, default=0.8
         Coherence bound for compressive sensing dictionary.
     u_oversample : int, default=2
         Oversampling factor for angle grid u = cos(theta) (legacy, coarse stage).
@@ -161,7 +161,7 @@ class GridCfg:
 
     music_mu: float = 0.95
     coarse_mu: float = 0.7
-    cs_mu: float = 0.5
+    cs_mu: float = 0.8
     u_oversample: int = 2
     ov_u: float = 8.0
     ov_w: float = 8.0
