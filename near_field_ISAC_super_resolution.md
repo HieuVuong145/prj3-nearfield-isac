@@ -582,36 +582,7 @@ Ràng buộc:
 
 ---
 
-## 5. Lịch thực hiện theo tuần (khớp kế hoạch 16 tuần)
-
-Mốc tuần của kế hoạch gốc: ND1 (tuần 1–3), ND2 (3–6), ND3 (5–7), ND4 (7–14), ND5 (13–16).
-Spec sắp task theo **thứ tự phụ thuộc**; bảng dưới chuyển thành lịch theo tuần.
-
-| Tuần | Nội dung kế hoạch | Việc cụ thể | Task | Mốc nghiệm thu |
-|---|---|---|---|---|
-| 1 | ND1 | Đọc Phần 1.1–1.4; dựng repo, test | T0 | `pytest` chạy được |
-| 2 | ND1 | Đọc 1.5–1.12; viết nháp Chương 2 | T1 (geometry) | Test vector lái, đạo hàm xanh |
-| 3 | ND1 → ND2 | Hoàn thiện Chương 1–2 | T2 (signal) | Test SNR, hạng R_x xanh |
-| 4 | ND2 | Kiểm chứng CRB; dựng lưới và phổ | T3 (CRB), T4 (grids/spectrum) | FIM khớp đạo hàm hữu hạn |
-| 5 | ND2 + ND3 | Baseline B1, MDL, metrics; bắt đầu phác thảo P1/P2 | T5 | Tái tạo ca N=65 (20 m, 45°) |
-| 6 | ND2 + ND3 | Baseline B0, B2; chạy E0, E1, E2 bản baseline; viết Chương 3 | T6, T10 (đưa lên sớm) | **Hết ND2:** B0 không tách, B1 tách được ca cùng góc |
-| 7 | ND3 → ND4 | **Chốt thiết kế** P1/P2 vào `DECISIONS.md` dựa trên kết quả baseline; viết Chương 4 | Bắt đầu T7 | **Hết ND3** |
-| 8–9 | ND4 | MUSIC phân cấp, DML | T7 | Nhanh hơn B1 ≥ 5× |
-| 10 | ND4 | Tinh chỉnh tham số, đo tốc độ theo N | T7 (hoàn tất) | **Mốc tuần 10** |
-| 11–12 | ND4 | CS: SOMP, FISTA, ℓ1-SVD, tinh chỉnh ngoài lưới | T8 | RMSE sát P1 |
-| 13 | ND4 + ND5 | Tùy chọn AP-DML, mảng ảo; bắt đầu E3, E4 | T9 (tùy chọn), T11 | Có đường P_res theo Δr |
-| 14 | ND4 → ND5 | Chạy E5–E8 | T11 | **Hết ND4:** pipeline hoàn chỉnh |
-| 15 | ND5 | Chạy đầy đủ, vẽ hình, viết Chương 5 | T11 | Đủ hình H1–H8 |
-| 16 | ND5 | Đóng gói, README, Chương 6 | T12 | **Hết ND5:** `run_all --quick` < 30 phút |
-
-**Lưu ý khi giao Agent:**
-
-- Lịch tính theo nhịp làm việc của người. Agent có thể xong T1–T6 trong vài ngày, nên dùng bảng này như **thứ tự kiểm duyệt**: mỗi tuần chỉ duyệt các task đã đến mốc.
-- **Cổng tuần 7:** nếu baseline ở tuần 6 cho thấy 2D-MUSIC đã tách tốt ở mọi ca, cần đổi hướng đề xuất (ví dụ tập trung vào độ phức tạp hoặc mục tiêu gần hơn) trước khi tốn công T7–T8.
-
----
-
-## 6. Dàn ý báo cáo
+## 5. Dàn ý báo cáo
 
 ```
 Chương 1: Giới thiệu — bối cảnh (6G, ISAC, XL-MIMO); vấn đề near-field và siêu phân giải; mục tiêu, phạm vi, giả thiết (1.0); đóng góp; cấu trúc báo cáo

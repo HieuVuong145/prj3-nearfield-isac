@@ -1,4 +1,4 @@
-"""P1 decision gate (KE_HOACH_4_TUAN.md §5, task #23).
+"""P1 decision gate (task #23).
 
 Pass criteria:
   (a) RMSE(P1) <= 1.5 sqrt(CRB) in the asymptotic region (single target);

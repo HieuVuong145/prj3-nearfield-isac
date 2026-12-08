@@ -1,4 +1,4 @@
-# Siêu phân giải góc–khoảng cách cho nhiều mục tiêu gần nhau trong ISAC near-field với XL-MIMO: khảo sát, khoảng trống nghiên cứu và đề xuất điều chỉnh đồ án 16 tuần
+# Siêu phân giải góc–khoảng cách cho nhiều mục tiêu gần nhau trong ISAC near-field với XL-MIMO: khảo sát, khoảng trống nghiên cứu và đề xuất điều chỉnh đồ án
 
 Kết luận chính: nếu chỉ ghép "tìm kiếm thô rồi tinh" với DML thì P1 **không còn mới** về ý tưởng. Đã có các công trình làm thô–tinh hoặc tinh chỉnh bằng ML cho near-field: B3 (FFT → 2D-MUSIC trong vùng thu hẹp), Hua–Xu–Eldar (ML cyclic cho đa mục tiêu 3D), các bài coarse-to-fine MUSIC và NOMP.\[1\] Tuy vậy, đồ án vẫn có một đóng góp **bảo vệ được** nếu định vị đúng chỗ, gồm ba phần:
 1. DML **ghép chung K mục tiêu** dùng **dạng sóng phát X đã biết** và cấu trúc hai chiều $a\,a^T$ của echo đơn tĩnh, với vector lái cầu chính xác.
@@ -84,7 +84,7 @@ Tutorial của Lu, Zeng et al. phát biểu cùng ý: hai vị trí cùng hướ
 | Học sâu: NF-SubspaceNet, DCD-MUSIC (Gast et al.) | Học ma trận hiệp phương sai thay thế để MUSIC/ESPRIT-MUSIC hoạt động | Huấn luyện tốn; suy luận nhanh | Bền với coherent, lệch hiệu chuẩn, ít snapshot | Phụ thuộc dữ liệu huấn luyện | — | **Có** (ShlezingerLab/AI-Subspace-Methods, Python) |
 
 Nhận xét định hướng:
-- Với N=129–513, chỉ có 2D-MUSIC trên lưới cục bộ, DML/AP, SOMP/ℓ1-SVD trên từ điển 1/r và SBL là khả thi trong 16 tuần.
+- Với N=129–513, chỉ có 2D-MUSIC trên lưới cục bộ, DML/AP, SOMP/ℓ1-SVD trên từ điển 1/r và SBL là khả thi trong phạm vi đồ án.
 - Atomic norm và học sâu nên được đưa vào phần tổng quan, không nên triển khai.
 
 ### 3. CRB đa mục tiêu, giới hạn phân giải, hạng R_x và nguồn coherent
@@ -265,17 +265,6 @@ Cách xử lý đề xuất cho thư viện (theo thứ tự ưu tiên):
 - Lưới thô: Δu=2/N, Δw theo Cui–Dai (Δ=0,5). Lưới mịn: oversampling ×4.
 - Hội tụ của DML: ‖Δη‖ < 10⁻⁶ theo đơn vị ô, tối đa 50 vòng.
 - Kiểu dữ liệu complex128 (NumPy); batch tính phổ trên PyTorch (complex64 chỉ để tìm thô).
-
-### Kế hoạch 16 tuần cập nhật
-
-- **Tuần 1–2:** lõi thư viện (geometry, steering chính xác/Fresnel và đạo hàm giải tích, signal monostatic với X và R_x tùy chọn, unit test theo B3/Wang); CRB đơn và đa mục tiêu; E1.
-- **Tuần 3–4:** B0, B1, B2; module metrics (Hungarian, P_res, Wilson CI, sàn lưới).
-- **Tuần 5–6:** B3, tái tạo đúng kịch bản K=4 (ghi chú rằng mục tiêu 3 m nằm dưới 1,2D) và bảng thời gian chạy.
-- **Tuần 7–9:** P1 (AP-DML, joint Gauss–Newton có X đã biết, khởi tạo từ B3); tiền xử lý $\hat G$; E2–E3 sơ bộ.
-- **Tuần 10–11:** P2 (SOMP, ℓ1-SVD/FISTA, Newton off-grid) và M-SBL; từ điển (u, w) chính xác và kiểm coherence.
-- **Tuần 12–13:** chạy đầy đủ E2–E6; vẽ P_res và RMSE/CRB.
-- **Tuần 14:** E7 (bền vững) và thí nghiệm SS/FBSS.
-- **Tuần 15–16:** viết báo cáo, đóng gói thư viện (pip, notebook tái tạo), bảo vệ.
 
 ### Định vị đóng góp khi bảo vệ
 

@@ -1,6 +1,6 @@
 # Các quyết định thiết kế (DECISIONS.md)
 
-Cập nhật 22/11/2026 theo `KE_HOACH_4_TUAN.md`. Các mục (sửa)/(mới) thay thế bản trước.
+Các mục đánh dấu (sửa)/(mới) thay thế phiên bản trước của cùng quyết định.
 
 1. **(giữ) Mô hình sinh dữ liệu mặc định:** sóng cầu chính xác (`mode="exact"`), $|a_n| = 1$.
    Biến thiên biên độ, Fresnel, ghép nối anten, sai số vị trí chỉ bật trong thí nghiệm độ bền vững (F8)

@@ -23,6 +23,10 @@ dev = [
 torch = [
     "torch>=2.0",
 ]
+demo = [
+    "streamlit>=1.40",
+    "plotly>=5.20",
+]
 
 [tool.setuptools.packages.find]
 include = ["nfisac*"]

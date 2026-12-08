@@ -1,4 +1,4 @@
-"""Baseline gate (KE_HOACH_4_TUAN.md §5, việc #15).
+"""Baseline gate (việc #15).
 
 1. Near-field evidence at N = 257: co-directional targets at 10 m and 25 m (theta = 90 deg):
    B0 (far-field) must fail, B1 must succeed.
