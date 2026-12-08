@@ -1,6 +1,6 @@
 """Polar-domain search grids in normalized coordinates (u = cos(theta), w = 1/r).
 
-Design (see KE_HOACH_4_TUAN.md §2.1 and DECISIONS.md #4):
+Design (see DECISIONS.md #4):
 
 * Angle "cell" (Rayleigh):   cell_u = 2 / N.
 * Range "cell":               cell_w(theta) = the w-offset at which the exact-steering

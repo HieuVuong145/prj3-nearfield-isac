@@ -3,7 +3,7 @@
 B1-r refines each peak separately by minimising the MUSIC null spectrum
 a^H U_n U_n^H a with Nelder-Mead in cell-normalised (u, w).  It removes the grid floor
 while keeping the MUSIC cost, so that the comparison with P1 (joint DML) isolates the
-effect of the cost function rather than of the grid (KE_HOACH_4_TUAN.md §2.1).
+effect of the cost function rather than of the grid (DECISIONS.md #4).
 """
 from __future__ import annotations
 

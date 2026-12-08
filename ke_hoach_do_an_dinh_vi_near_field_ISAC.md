@@ -37,9 +37,9 @@ Tài liệu cần tìm thêm (có trong danh mục tham khảo của các bài t
 
 ---
 
-## 2. Kế hoạch thực hiện (16 tuần)
+## 2. Nội dung thực hiện
 
-### Nội dung 1: Tìm hiểu tổng quan và cơ sở lý thuyết, từ Tuần 1 đến Tuần 3
+### Nội dung 1: Tìm hiểu tổng quan và cơ sở lý thuyết
 
 Chi tiết:
 
@@ -53,7 +53,7 @@ Chi tiết:
 - **Nêu rõ giả thiết băng hẹp (narrowband)** trong cơ sở lý thuyết: điều kiện hợp lệ là B·D/c ≪ 1 (không phải B/f_c nhỏ); với D ≈ 0.686 m thì cần B ≲ 40 MHz. Mở rộng OFDM/wideband là hướng phát triển.
 - Hoàn thiện Chương 1: Giới thiệu đề tài (bối cảnh 6G/ISAC, XL-MIMO, phạm vi và giả thiết); Chương 2: Cơ sở lý thuyết (hệ thống ISAC monostatic, near-field, steering vector, CRB, EDoF).
 
-### Nội dung 2: Xây dựng mô hình hệ thống và mô phỏng đối chứng, từ Tuần 3 đến Tuần 6
+### Nội dung 2: Xây dựng mô hình hệ thống và mô phỏng đối chứng
 
 Chi tiết:
 
@@ -64,7 +64,7 @@ Chi tiết:
 - Kiểm chứng bộ mô phỏng bằng cách tái tạo phổ MUSIC và đường RMSE–CRB của baibao2, baibao1.
 - Hoàn thiện Chương 3: Mô hình hệ thống và phát biểu bài toán.
 
-### Nội dung 3: Thiết kế giải pháp đề xuất, từ Tuần 5 đến Tuần 7
+### Nội dung 3: Thiết kế giải pháp đề xuất
 
 Chi tiết:
 
@@ -74,7 +74,7 @@ Chi tiết:
 - Thiết kế quy trình ước lượng số mục tiêu (MDL) và tiêu chí "tách được" hai mục tiêu.
 - Hoàn thiện Chương 4: Giải pháp đề xuất.
 
-### Nội dung 4: Xây dựng chương trình, từ Tuần 7 đến Tuần 14
+### Nội dung 4: Xây dựng chương trình
 
 Chi tiết:
 
@@ -85,7 +85,7 @@ Chi tiết:
 - Chạy Monte-Carlo trên nhiều cấu hình SNR, số snapshot L, số anten N, khoảng cách giữa hai mục tiêu.
 - Tích hợp thành một pipeline hoàn chỉnh có file cấu hình, tự động lưu kết quả và vẽ hình.
 
-### Nội dung 5: Thực nghiệm và đánh giá, từ Tuần 13 đến Tuần 16
+### Nội dung 5: Thực nghiệm và đánh giá
 
 Chi tiết:
 
@@ -167,9 +167,9 @@ Tiêu chí "tách được": số đỉnh đúng bằng K và mỗi sai số n�
 - **Hiệu chuẩn:** nếu L < N thì R̂ thiếu hạng, cần L ≥ 2N hoặc diagonal loading. Cần định nghĩa SNR thống nhất giữa các thuật toán.
 - **CRB:** tính FIM số bằng autograd thay vì dùng công thức dạng đóng của từng bài.
 
-### 3.6 Mốc nghiệm thu
+### 3.6 Tiêu chí nghiệm thu
 
-- **Tuần 6:** H1–H2 khớp bài gốc.
-- **Tuần 10:** MUSIC hai giai đoạn chạy được, đạt cùng RMSE với 2D-MUSIC lưới mịn nhưng nhanh hơn đáng kể.
-- **Tuần 14:** CS và các thí nghiệm H3–H8 hoàn tất.
-- **Tuần 16:** báo cáo và mã nguồn đóng gói.
+- H1–H2 khớp bài gốc.
+- MUSIC hai giai đoạn chạy được, đạt cùng RMSE với 2D-MUSIC lưới mịn nhưng nhanh hơn đáng kể.
+- CS và các thí nghiệm H3–H8 hoàn tất.
+- Báo cáo và mã nguồn đóng gói.
