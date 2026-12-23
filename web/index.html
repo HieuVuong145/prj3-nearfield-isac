@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siêu phân giải góc–khoảng cách · ISAC trường gần XL-MIMO</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Siêu phân giải góc–khoảng cách đa mục tiêu</h1>
+    <p>ISAC trường gần với mảng anten cực lớn (XL-MIMO), 28 GHz</p>
+  </div>
+  <nav id="nav">
+    <button data-sec="overview" class="on">Tổng quan</button>
+    <button data-sec="sim">Mô phỏng 3D</button>
+    <button data-sec="estimate">Ước lượng</button>
+    <button data-sec="results">Kết quả Monte-Carlo</button>
+    <button data-sec="theory">Kiểm chứng lý thuyết</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============================================================ TỔNG QUAN -->
+<section id="sec-overview" class="sec on">
+  <div class="wrap">
+    <div class="lead">
+      <h2>Bài toán</h2>
+      <p>Trạm gốc 6G phát <b>một</b> dạng sóng vừa để truyền dữ liệu, vừa để cảm biến môi trường
+      (<abbr title="Integrated Sensing and Communication">ISAC</abbr>). Với mảng anten hàng trăm phần tử ở
+      sóng milimét, vùng trường gần kéo dài tới hàng trăm mét: mặt sóng là mặt <i>cầu</i>, nên trạm có thể
+      xác định cả <b>góc</b> lẫn <b>khoảng cách</b> của mục tiêu và có thể hội tụ năng lượng vào một <i>điểm</i>
+      thay vì chỉ một hướng.</p>
+      <p>Đồ án tách các mục tiêu đứng gần nhau hơn một ô phân giải. Bộ ước lượng đề xuất <b>P1</b> dùng dạng sóng
+      đã biết của ISAC, đi qua ba tầng: FFT-MUSIC, rồi chiếu luân phiên trên hàm DML, rồi tinh chỉnh liên tục.</p>
+    </div>
+    <div id="ov-tiles" class="tiles"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Cấu hình mặc định</h3>
+        <table class="kv" id="ov-config"></table>
+      </div>
+      <div class="card">
+        <h3>Các mục của trang</h3>
+        <ol class="toc">
+          <li><a data-go="sim">Mô phỏng 3D</a>: anten phát, người đứng ở các vị trí khác nhau; xem công suất thu,
+            độ phủ của búp, echo và SINR khi phục vụ nhiều người.</li>
+          <li><a data-go="estimate">Ước lượng</a>: một lần thử của từng thuật toán trên hai mục tiêu sát nhau.</li>
+          <li><a data-go="results">Kết quả Monte-Carlo</a>: các hình F2–F8 của báo cáo, vẽ tương tác.</li>
+          <li><a data-go="theory">Kiểm chứng lý thuyết</a>: đối chiếu với công thức trong tài liệu và đánh giá giả thuyết H1–H7.</li>
+        </ol>
+        <p class="muted small" id="ov-export"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MÔ PHỎNG 3D -->
+<section id="sec-sim" class="sec">
+  <div class="sim-layout">
+    <aside class="panel" id="sim-panel">
+      <div class="ctl">
+        <label>Kịch bản</label>
+        <select id="sim-preset"></select>
+        <p class="hint" id="sim-preset-note"></p>
+      </div>
+      <div class="ctl">
+        <label>Cách phát</label>
+        <div class="seg" id="sim-mode">
+          <button data-v="near" class="on" title="Búp hội tụ vào một điểm (r, θ)">Hội tụ trường gần</button>
+          <button data-v="far" title="Búp lái theo hướng θ, như mô hình sóng phẳng">Búp trường xa</button>
+          <button data-v="single" title="Chỉ một anten ở tâm mảng phát toàn bộ công suất">Một anten</button>
+          <button data-v="multi" title="Phục vụ đồng thời mọi người, mỗi người một luồng">Nhiều người</button>
+        </div>
+      </div>
+      <div class="ctl" id="sim-multi-ctl" hidden>
+        <label>Tiền mã hoá cho nhiều người</label>
+        <div class="seg" id="sim-prec">
+          <button data-v="mrt" class="on" title="Mỗi người một búp hội tụ riêng">MRT</button>
+          <button data-v="zf" title="Zero-forcing: triệt nhiễu giữa các người">ZF</button>
+        </div>
+        <div class="seg" id="sim-model">
+          <button data-v="near" class="on" title="Tính búp từ mô hình sóng cầu (đúng)">Mô hình sóng cầu</button>
+          <button data-v="far" title="Tính búp từ mô hình sóng phẳng (sai khi ở trường gần)">Mô hình sóng phẳng</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>Số phần tử N <span class="val" id="sim-N-val"></span></label>
+        <div class="seg" id="sim-N">
+          <button data-v="65">65</button><button data-v="129">129</button>
+          <button data-v="257" class="on">257</button><button data-v="513">513</button>
+        </div>
+        <p class="hint" id="sim-array-facts"></p>
+      </div>
+      <div class="ctl">
+        <label>Bản đồ trên mặt phẳng anten</label>
+        <div class="seg" id="sim-map">
+          <button data-v="power" class="on" title="Có suy hao đường truyền: giảm theo khoảng cách">Công suất thu</button>
+          <button data-v="gain" title="Đã bù suy hao: so với một anten cùng công suất tại cùng chỗ">Độ lợi mảng</button>
+        </div>
+        <label class="sub">Dải hiển thị <span class="val" id="sim-range-val">40 dB</span></label>
+        <input type="range" id="sim-range" min="20" max="70" step="5" value="40">
+        <label class="sub">Công suất phát <span class="val" id="sim-pt-val">30 dBm</span></label>
+        <input type="range" id="sim-pt" min="10" max="46" step="1" value="30">
+        <label class="sub">Phạm vi khung <span class="val" id="sim-ext-val">16 m</span></label>
+        <input type="range" id="sim-ext" min="6" max="40" step="1" value="16">
+      </div>
+      <div class="ctl row">
+        <button id="sim-add" class="btn">+ Thêm người</button>
+        <button id="sim-del" class="btn">− Bớt người</button>
+        <button id="sim-top" class="btn">Nhìn từ trên</button>
+      </div>
+      <p class="hint">Kéo người để di chuyển, bấm vào một người để hội tụ búp vào người đó.
+        Kéo nền để xoay, cuộn để phóng to/thu nhỏ, chuột phải để dịch.</p>
+    </aside>
+    <div class="sim-main">
+      <div id="sim-view">
+        <div id="sim-labels"></div>
+        <div id="sim-colorbar"></div>
+        <div id="sim-busy" hidden>Đang tính trường…</div>
+        <div id="sim-nogl" hidden></div>
+      </div>
+      <div class="grid2 sim-below">
+        <div class="card">
+          <h3 id="sim-table-title">Từng người nhận được gì</h3>
+          <div id="sim-table"></div>
+          <ul class="insights" id="sim-insights"></ul>
+        </div>
+        <div class="card">
+          <h3 id="sim-cut-title">Dọc theo hướng của người được chọn</h3>
+          <div id="sim-cut" class="chart"></div>
+          <p class="hint" id="sim-cut-note"></p>
+        </div>
+      </div>
+      <details class="card model">
+        <summary>Mô hình dùng trong mô phỏng</summary>
+        <ul>
+          <li>Mảng tuyến tính đều N phần tử đặt trên trục x, khoảng cách d = λ/2, f = 28 GHz (λ ≈ 1,07 cm). Bản đồ là lát cắt
+            ngang ở độ cao mảng, đúng mô hình hai chiều của báo cáo.</li>
+          <li>Kênh từ phần tử n tới điểm p: h<sub>n</sub> = λ/(4π r<sub>n</sub>) · e<sup>−j2π r<sub>n</sub>/λ</sup>, với
+            r<sub>n</sub> là khoảng cách <b>chính xác</b> (sóng cầu, có cả biên độ 1/r<sub>n</sub>). Công suất thu =
+            P<sub>phát</sub> · |Σ w<sub>n</sub> h<sub>n</sub>|², với ‖w‖ = 1, tức là tổng công suất phát như nhau trong mọi chế độ.</li>
+          <li>Hội tụ trường gần: w<sub>n</sub> ∝ e<sup>+j2π r<sub>n</sub>(p₀)/λ</sup>. Búp trường xa:
+            w<sub>n</sub> ∝ e<sup>−j2π x<sub>n</sub> cos θ₀/λ</sup>. Một anten: chỉ phần tử ở tâm.</li>
+          <li>Độ lợi mảng = công suất thu chia cho công suất mà một anten (cùng công suất phát) tạo ra tại cùng điểm. Tối đa 10·log₁₀N.</li>
+          <li>Echo: phương trình radar với tiết diện phản xạ σ = 1 m², thu bằng chính búp phát (đơn tĩnh):
+            P<sub>echo</sub> = P<sub>phát</sub> · |hᵀw|⁴ · 4πσ/λ².</li>
+          <li>Nhiều người: mỗi người một luồng dữ liệu, công suất chia đều. Tạp âm −174 dBm/Hz, băng thông 100 MHz,
+            hệ số tạp âm 7 dB, tức −87 dBm. Bỏ qua che chắn, phản xạ nhiều đường và hướng tính của từng phần tử.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ƯỚC LƯỢNG -->
+<section id="sec-estimate" class="sec">
+  <div class="wrap">
+    <div class="lead">
+      <h2>Ước lượng hai mục tiêu sát nhau</h2>
+      <p>Mỗi ô dưới đây là <b>một lần thử</b> Monte-Carlo đã tính sẵn bằng thư viện <code>nfisac</code>, cùng chuỗi mô phỏng
+      với báo cáo: N = 257, T = 512, dạng sóng trực giao, hai mục tiêu quanh 10 m, θ = 90°. Bản đồ nền là hàm chi phí
+      DML một mục tiêu (tầng khởi đầu của P1) hoặc phổ MUSIC 2D, vẽ theo đơn vị ô phân giải.</p>
+    </div>
+    <div class="controls-row">
+      <div class="ctl"><label>Bố trí</label>
+        <div class="seg" id="est-layout"><button data-v="range" class="on">Cùng góc, khác khoảng cách</button><button data-v="angle">Cùng khoảng cách, khác góc</button></div></div>
+      <div class="ctl"><label>Độ tách Δ (ô)</label>
+        <div class="seg" id="est-d"><button data-v="0.3">0,3</button><button data-v="0.5" class="on">0,5</button><button data-v="1">1</button></div></div>
+      <div class="ctl"><label>SNR mỗi anten</label>
+        <div class="seg" id="est-snr"><button data-v="-20">−20 dB</button><button data-v="-10" class="on">−10 dB</button><button data-v="10">+10 dB</button></div></div>
+      <div class="ctl"><label>Nền bản đồ</label>
+        <div class="seg" id="est-bg"><button data-v="dml" class="on">Hàm chi phí DML</button><button data-v="music">Phổ MUSIC 2D</button></div></div>
+    </div>
+    <div class="grid2 est">
+      <div class="card"><div id="est-map" class="chart"></div><p class="hint" id="est-map-note"></p></div>
+      <div class="card"><h3>Kết quả của lần thử</h3><div id="est-table"></div><ul class="insights" id="est-insights"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ KẾT QUẢ -->
+<section id="sec-results" class="sec">
+  <div class="wrap">
+    <div id="res-tiles" class="tiles"></div>
+    <div class="card">
+      <h3>F4 / F5: xác suất phân giải theo độ tách</h3>
+      <div class="controls-row">
+        <div class="seg" id="res-ds"><button data-v="F4_90" class="on">F4: cùng góc, θ = 90°</button><button data-v="F5_90">F5: cùng khoảng cách</button><button data-v="F4_60">F4: cùng góc, θ = 60°</button></div>
+        <div class="seg" id="res-snr"></div>
+      </div>
+      <div id="res-pres" class="chart"></div>
+      <p class="hint" id="res-pres-note"></p>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>F2: RMSE một mục tiêu so với √CRB</h3>
+        <div class="seg" id="f2-q"><button data-v="r" class="on">Khoảng cách</button><button data-v="th">Góc</button></div>
+        <div id="res-f2" class="chart"></div></div>
+      <div class="card"><h3>F6: RMSE của cặp mục tiêu cách 0,5 ô</h3>
+        <div class="seg" id="f6-q"><button data-v="r" class="on">Khoảng cách</button><button data-v="th">Góc</button></div>
+        <div id="res-f6" class="chart"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>F7: thời gian chạy theo N</h3><div id="res-f7" class="chart"></div></div>
+      <div class="card"><h3>F3: ba mục tiêu cùng góc (10, 25, 40 m), 0 dB</h3><div id="res-f3" class="chart"></div></div>
+    </div>
+    <div class="card"><h3>F8: độ bền vững (cặp mục tiêu, 0 dB)</h3>
+      <div class="seg" id="f8-panel"></div>
+      <div id="res-f8" class="chart"></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ LÝ THUYẾT -->
+<section id="sec-theory" class="sec">
+  <div class="wrap">
+    <div class="card"><h3>1 · Kiểm thử đối chiếu với công thức trong tài liệu</h3>
+      <p class="muted small" id="th-summary"></p><div id="th-tests"></div></div>
+    <div class="card"><h3>2 · Các số đối chiếu</h3><div id="th-numbers" class="tiles"></div></div>
+    <div class="card"><h3>3 · Giả thuyết H1–H7</h3><div id="th-hyp"></div>
+      <p class="muted small">Kết luận ghi nhận cả khi giả thuyết sai. Bằng chứng được tính lại từ các tệp kết quả, không gõ tay.</p></div>
+  </div>
+</section>
+</main>
+
+<div id="tooltip" class="tooltip" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="data/nf_data.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/sim3d.js"></script>
+<script src="js/sections.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

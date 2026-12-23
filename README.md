@@ -143,6 +143,10 @@ streamlit run demo/app.py         # chạy từ thư mục gốc, mở http://lo
 
 Demo chỉ gọi `nfisac` và các hàm dựng trong `experiments/common.py`, không cài lại thuật toán. Phần tính toán nằm ở `demo/core.py` (tab 1–2) và `demo/results.py` (tab 3–4), có test trong `tests/test_demo_core.py` và `tests/test_demo_results.py`. Tab 3–4 cần đã chạy `run_all` và `experiments.verify_theory`; nếu thiếu file, trang báo lệnh cần chạy. Tab 2 là **một** mẫu ngẫu nhiên, không thay cho số Monte-Carlo của F4–F6. Nên chạy với N = 257 trở xuống; lần chạy đầu mất vài giây để dựng lưới và từ điển.
 
+### Bản HTML (không cần server)
+
+Mở `web/index.html` bằng trình duyệt. Trang gồm năm mục giống Streamlit, thêm mô phỏng 3D: trạm gốc phát, người đứng ở các vị trí khác nhau, xem công suất thu, độ lợi mảng, echo và SINR khi phục vụ nhiều người. Dữ liệu của các mục còn lại được tạo bằng `python -m web.export_data`. Chi tiết ở [web/README.md](web/README.md).
+
 ## Cấu trúc thư mục
 
 - `nfisac/`: mã nguồn thư viện
