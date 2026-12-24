@@ -71,7 +71,7 @@ pip install -e ".[dev]"
 ## Kiểm thử
 
 ```bash
-pytest -q          # 109 test, ~30 s
+pytest -q          # 120 test, ~30 s
 ruff check .
 ```
 
@@ -127,6 +127,17 @@ caffeinate -i python -m experiments.run_all
 | F7 thời gian theo N (tuần tự) | `python -m experiments.e6_complexity` | ~3 phút |
 | F8 độ bền vững | `python -m experiments.e8_robustness` | ~12 phút |
 
+**Thí nghiệm mở rộng (sau code freeze).** Kết quả ghi vào `results/ext/`, không thuộc `run_all`. Mã nằm ở `experiments/ext/`, chỉ dùng `nfisac` chứ không thêm tính năng vào đó.
+
+| Thí nghiệm | Lệnh | Thời gian |
+|---|---|---|
+| X1 ngưỡng tách theo r₀ (H1) | `python -m experiments.x1_sweep --mode r0` | ~45 phút |
+| X2 ngưỡng tách theo N (H5) | `python -m experiments.x1_sweep --mode N --jobs 4` | ~3 giờ (N = 513) |
+| X3 ghép tầng thô B3 ∪ SOMP | `python -m experiments.x3_extensions --part hybrid --trials 200` | ~10 phút |
+| X4 ước lượng K trên hàm DML | `python -m experiments.x3_extensions --part order` | ~20 phút |
+| X5 clutter và trừ nền | `python -m experiments.x3_extensions --part clutter` | ~10 phút |
+| X6 mảng phẳng 32 × 32 | `python -m experiments.x6_upa` | ~10 phút |
+
 Hai cổng quyết định `experiments.gate_baseline` và `experiments.gate_p1` là hồ sơ lịch sử của quá trình chọn hướng. Chúng không thuộc `run_all`.
 
 ## Demo tương tác (bảo vệ)
@@ -166,6 +177,6 @@ Mở `web/index.html` bằng trình duyệt. Trang gồm năm mục giống Stre
   - `metrics.py`: ghép Hungarian theo ô, `is_resolved`, P_res + Wilson CI, RMSE
   - `mc.py`: Monte-Carlo song song, seed theo trial, cache `.npz`
 - `configs/`: `default.yaml` (N=129), `resolution.yaml` (N=257, T=512)
-- `experiments/`: kịch bản thí nghiệm (mỗi file = một hình)
+- `experiments/`: kịch bản thí nghiệm (mỗi file = một hình); `experiments/ext/`: phần mở rộng (`hybrid.py`, `kdml.py`, `clutter.py`, `upa.py`)
 - `demo/`: demo Streamlit (`app.py` tab 1–2, `tabs_results.py` tab 3–4, `core.py` và `results.py` phần tính toán, `ui.py` màu và kiểu hình)
 - `tests/`: pytest
