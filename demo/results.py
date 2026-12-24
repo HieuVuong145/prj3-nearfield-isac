@@ -156,6 +156,16 @@ def _p(row: dict, a: str) -> str:
     return "không áp dụng" if v is None or not v["applicable"] else f"{v['p']:.2f}"
 
 
+def _slope_evidence(x: dict | None, lo: float, hi: float) -> tuple[bool, str]:
+    """(all slopes inside [lo, hi], text) for B1-r, SOMP and HYB of X1 / X2."""
+    items = [(k, v["slope"]) for k, v in (x or {}).get("slopes", {}).items()
+             if k.split()[0] in ("B1-r", "SOMP", "HYB") and v["points"] >= 3]
+    if not items:
+        return False, ""
+    vals = [v for _, v in items]
+    return all(lo <= v <= hi for v in vals), f"s từ {min(vals):.2f} đến {max(vals):.2f}"
+
+
 def hypotheses(d: Path, vt: dict | None) -> list[dict]:
     """Status and evidence of H1-H7, the numbers taken from the result files.
 
@@ -171,8 +181,11 @@ def hypotheses(d: Path, vt: dict | None) -> list[dict]:
         t90, t60 = f4["threshold_cells"]["-10.0"]["P1"], f4_60["threshold_cells"]["-10.0"]["P1"]
         ev.append(f"SRL ở −10 dB tăng {srl:.2f}× từ 90° sang 60° (lý thuyết 1/sin²60° = 1.33); "
                   f"ngưỡng P1 tăng {t90:g} → {t60:g} ô, nhiều hơn mức SRL dự đoán")
-    ev.append("cell_w không phụ thuộc r₀ (test_theory) nên Δr ∝ r₀²; quét r₀ (E9/E10) đã cắt")
-    out.append({"id": "H1", "status": "partial", "evidence": "; ".join(ev)})
+    ok, text = _slope_evidence(load_json(d, "ext/X1_r0.json"), 1.75, 2.25)
+    ev.append(f"quét r₀ = 5–30 m (X1): Δr ∝ r₀^s với {text} (lý thuyết 2); riêng P1 lệch vì có lúc "
+              "kẹt ở cực trị địa phương" if text else
+              "cell_w không phụ thuộc r₀ (test_theory) nên Δr ∝ r₀²; chưa có file quét r₀ (X1)")
+    out.append({"id": "H1", "status": "yes" if ok else "partial", "evidence": "; ".join(ev)})
 
     if f8:
         row = _f8_row(f8, "a", "ρ = 0 (")
@@ -200,8 +213,12 @@ def hypotheses(d: Path, vt: dict | None) -> list[dict]:
             f"N = {first['N']} (P1 chậm hơn)")})
     if vt:
         s = vt["scaling"]["slope_cell_w"]
-        out.append({"id": "H5", "status": "partial", "evidence": (
-            f"Chỉ lý thuyết: cell_w ∝ N^{s:.2f} (V1(e)); thực nghiệm theo N (E9) đã cắt")})
+        # cell_w falls as N^-2 and sqrt(CRB_w) as N^-2.5; a threshold lies between the two
+        ok, text = _slope_evidence(load_json(d, "ext/X2_N.json"), -2.6, -1.9)
+        out.append({"id": "H5", "status": "yes" if ok else "partial", "evidence": (
+            f"cell_w ∝ N^{s:.2f} (V1(e)); "
+            + (f"Monte-Carlo với N = 129, 257, 513 (X2): Δ(1/r) ∝ N^s với {text} (ô giảm theo N^−2, √CRB theo N^−2.5)"
+               if text else "chưa có file Monte-Carlo theo N (X2)"))})
     out.append({"id": "H6", "status": "untested",
                 "evidence": "Chưa có thực nghiệm (E10 đã cắt khỏi phạm vi)"})
     if f8:

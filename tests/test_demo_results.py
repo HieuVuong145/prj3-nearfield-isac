@@ -71,6 +71,19 @@ def test_h2_uses_the_single_beam_row(tmp_path):
     assert hs["H6"]["status"] == "untested"
 
 
+def test_h1_h5_follow_the_sweep_files(tmp_path):
+    vt = {"scaling": {"slope_cell_w": -1.99}}
+    status = lambda: {h["id"]: h for h in res.hypotheses(tmp_path, vt)}  # noqa: E731
+    assert status()["H1"]["status"] == status()["H5"]["status"] == "partial"   # no sweep file
+    (tmp_path / "ext").mkdir()
+    for name, s in (("X1_r0", 2.0), ("X2_N", -2.05)):
+        slopes = {"HYB -10 dB": {"slope": s, "points": 3}, "P1 -10 dB": {"slope": 0.0, "points": 3}}
+        _write(tmp_path / "ext", f"{name}.json", {"slopes": slopes})
+    assert status()["H1"]["status"] == status()["H5"]["status"] == "yes"       # P1 is reported apart
+    _write(tmp_path / "ext", "X2_N.json", {"slopes": {"HYB -10 dB": {"slope": -3.0, "points": 3}}})
+    assert status()["H5"]["status"] == "partial"
+
+
 def test_theory_table_lists_every_theory_test():
     src = (Path(__file__).parent / "test_theory.py").read_text()
     names = [n.name for n in ast.parse(src).body

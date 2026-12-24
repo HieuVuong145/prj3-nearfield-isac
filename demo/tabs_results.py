@@ -438,7 +438,8 @@ def caveats(vt: dict | None) -> None:
          f"SNR tính trên mỗi anten, trước độ lợi mảng. Với N = 257, T = 512, độ lợi xử lý "
          f"10·log₁₀(N·T) = {gain:.0f} dB, nên −35 dB tương đương khoảng {gain - 35:+.0f} dB sau xử lý."),
         ("Ô góc 2/N", "Chỉ đúng khi d = λ/2; dạng tổng quát là λ/(N·d). Mọi thí nghiệm dùng λ/2."),
-        ("Phạm vi giả thuyết", "H5, H6 chưa có thực nghiệm (E9, E10 đã cắt); H1 chỉ kiểm ở r₀ = 10 m."),
+        ("Phạm vi giả thuyết", "H6 chưa có thực nghiệm (E10 đã cắt). F4–F8 đo ở r₀ = 10 m; H1 và H5 kiểm thêm ở X1, X2 "
+         "(`experiments.x1_sweep`), theo góc mới có 90° và 60°."),
     ]
     for title, text in items:
         st.markdown(f"- **{title}.** {text}")
