@@ -24,6 +24,7 @@ results/*.png
 results/*.json
 results/cache/
 results/figs/
+results/ext/
 !results/.gitkeep
 
 # macOS
