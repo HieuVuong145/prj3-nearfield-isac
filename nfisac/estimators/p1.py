@@ -121,8 +121,11 @@ class P1:
         t_c = time.perf_counter()
         info: dict = {}
         if self.joint:
-            u, w, info = joint_refine(cost, u, w, self.cu, self.cw, self.max_shift,
-                                      w_bounds=(1 / self.r_max, 1 / self.r_min))
+            try:
+                u, w, info = joint_refine(cost, u, w, self.cu, self.cw, self.max_shift,
+                                          w_bounds=(1 / self.r_max, 1 / self.r_min))
+            except np.linalg.LinAlgError:  # two targets merged, M singular: keep the AP estimate
+                info = {"failed": True}
         _, beta = cost.g(u, w)
         tg = targets_from_uw(u, w)
         for t, b in zip(tg, beta, strict=True):

@@ -182,3 +182,21 @@ def test_ls_channel_and_music_on_g(cfg):
     g = roi_grid(cfg, np.cos(1.55), 0.085, 25, 3)
     res = Music2D(cfg, g, refine=True, preproc="ls").fit(Y, 2, X)
     assert is_resolved(res.targets, tg, g.cell_u, g.cell_w)
+
+
+def test_p1_keeps_ap_estimate_when_refinement_is_singular(monkeypatch):
+    """Two targets driven onto one point make M singular; P1 must not crash (DECISIONS #18)."""
+    def singular(*args, **kw):
+        raise np.linalg.LinAlgError("Singular matrix")
+
+    cfg = ArrayCfg(65)
+    tg = [Target(5.0, 80 * D2R, 1.0), Target(8.0, 100 * D2R, 1.0j)]
+    X = make_waveform(cfg, 128, kind="orth", rng=np.random.default_rng(0))
+    Y = simulate_echo(cfg, tg, X, noise_var_from_snr(10.0), np.random.default_rng(1))
+    p1 = P1(cfg, FFTMusic(cfg, 3, 60, 30 * D2R, 150 * D2R))
+    monkeypatch.setattr("nfisac.estimators.p1.joint_refine", singular)
+    res = p1.fit(Y, 2, X)
+    u, w = res.extra["ap_uw"]
+    assert res.extra["joint"] == {"failed": True}
+    assert np.allclose([np.cos(t.theta) for t in res.targets], u)
+    assert np.allclose([1 / t.r for t in res.targets], w)
